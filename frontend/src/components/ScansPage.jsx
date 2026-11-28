@@ -121,7 +121,6 @@ export function ScanDrawer({ label, onClose, children }) {
 function Welcome({ guide }) {
   return (
     <div className="empty-state welcome">
-      <div className="glyph">◎</div>
       <div>No scans yet. Start one above.</div>
       {guide && (
         <ol className="welcome-steps">

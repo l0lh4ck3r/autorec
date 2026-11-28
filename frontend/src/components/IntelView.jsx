@@ -42,7 +42,6 @@ export default function IntelView({ scanId, guide, refreshKey, onSearch, jsInfo 
   if (!total) {
     return (
       <div className="empty-state" style={{ paddingTop: 40 }}>
-        <div className="glyph">{"{ }"}</div>
         <div>No JS intel for this scan.</div>
         <p className="hint" style={{ maxWidth: 460, textAlign: "center" }}>
           {emptyReason(jsInfo) || "JS intel comes from the javascript module (deep, URL and code scans)."}

@@ -65,7 +65,7 @@ export function ScanProgress({ modules, states, events, onConsole }) {
       </span>
       {problems.length > 0 && (
         <button type="button" className="progress-problems" onClick={onConsole} title="Open the Console for details">
-          ⚠ {problems.map(([m, why]) => `${m} ${why}`).join(" · ")}
+          Warnings: {problems.map(([m, why]) => `${m} ${why}`).join(" · ")}
         </button>
       )}
       {skipped.length > 0 && (
@@ -93,19 +93,16 @@ export function jsModuleInfo(events, modules, status) {
 export function Pipeline({ modules, states, warned = {} }) {
   if (!modules.length) return null;
   return (
-    <div className="pipeline">
-      {modules.map((name, i) => (
-        <div key={name} style={{ display: "flex", alignItems: "center" }}>
-          <div className={`pipeline-node ${states[name] || "pending"}${warned[name] && states[name] !== "failed"
+    <ol className="pipeline survey" aria-label="Modules">
+      {modules.map((name) => (
+        <li key={name} className={`pipeline-node ${states[name] || "pending"}${warned[name] && states[name] !== "failed"
             ? (warned[name] === "skipped" ? " skipped" : " warn") : ""}`}
-               title={warned[name] ? `${name}: ${warned[name]} (see Console)` : undefined}>
-            <span className="pip" />
-            {name}
-          </div>
-          {i < modules.length - 1 && <div className="pipeline-connector" />}
-        </div>
+            title={`${name}: ${warned[name] || states[name] || "pending"}${warned[name] ? " (see Console)" : ""}`}>
+          <span className="pip" aria-hidden="true" />
+          <span className="station-name">{name}</span>
+        </li>
       ))}
-    </div>
+    </ol>
   );
 }
 
