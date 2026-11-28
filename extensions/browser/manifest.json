@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "AutoRec Capture",
+  "version": "1.0.0",
+  "description": "Collects the JavaScript files sites you choose load while you browse, and sends them to your local AutoRec for analysis.",
+  "permissions": ["webRequest", "storage", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
+  },
+  "action": {
+    "default_title": "AutoRec Capture",
+    "default_popup": "popup.html"
+  },
+  "browser_specific_settings": {
+    "gecko": { "id": "autorec-capture@localhost", "strict_min_version": "121.0" }
+  }
+}

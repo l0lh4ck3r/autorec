@@ -1,0 +1,11 @@
+# Resolvers dnsx uses (and puredns later). Several providers on purpose:
+# some networks block one (1.1.1.1 is unreachable on some ISPs) and dnsx
+# retries on another. One IP per line; edit to suit your network.
+8.8.8.8
+8.8.4.4
+9.9.9.9
+149.112.112.112
+1.1.1.1
+1.0.0.1
+208.67.222.222
+208.67.220.220

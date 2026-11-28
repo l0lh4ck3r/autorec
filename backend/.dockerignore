@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+output/
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.env*
+# Real program files hold webhook URLs and handles; compose mounts them at runtime.
+programs/*.yaml

@@ -6,8 +6,8 @@ The following versions currently receive security updates:
 
 | Version | Supported |
 | ------- | --------- |
-| v1.x    | ✅ Yes     |
-| v0.x    | ❌ No      |
+| v2.x    | ✅ Yes     |
+| v1.x    | ❌ No      |
 
 ---
 

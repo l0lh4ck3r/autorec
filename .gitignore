@@ -1,103 +1,23 @@
+# Python
 __pycache__/
 *.pyc
-
-venv/
-
-output/
-latest.db
-
-*.db
-*.sqlite
-
-logs/
-
-.vscode/
-.idea/
-
-# Reports
-
-report.html
-
-# Dashboard screenshots
-
-screenshots/
-
-# SecLists cache
-
-wordlists/SecLists/**/**pycache**/
-
-# Python
-venv/
-__pycache__/
-*.pyc
-
-# Database
-latest.db
-
-# Scan outputs
-output/
-screenshots/
-logs/
-
-# Optional
-*.log
-.env
-.env.*
-
-# Python
-venv/
 .venv/
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-
-# Databases
-*.db
-*.sqlite
-*.sqlite3
-*.db-journal
-*.db-shm
-*.db-wal
-
-# Recon outputs
-output/
-screenshots/
-logs/
-
-# Environment files
-.env
-.env.*
-
-# IDEs
-.vscode/
-.idea/
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Coverage / Testing
-.coverage
-htmlcov/
 .pytest_cache/
 
-# Build artifacts
-build/
+# Node
+node_modules/
 dist/
-*.egg-info/
 
-# Nuclei artifacts
-nuclei.jsonl
-test.txt
+# Scan data: results, raw tool output and any secrets found on targets
+*.db
+*.db-journal
+output/
+data/
 
-# Temporary testing scripts
-test_*.py
+# Real program files hold your researcher handle and webhook URLs (secrets).
+# Only the example is tracked.
+backend/programs/*.yaml
 
-# Local machine files
-doctor.json
-*.local.json
-
-wordlists/
-
-install.json
+.env
+*.db-wal
+*.db-shm
