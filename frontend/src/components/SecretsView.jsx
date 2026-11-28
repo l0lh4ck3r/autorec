@@ -16,7 +16,6 @@ export default function SecretsView({ findings, scanId, guide }) {
   if (!all.length) {
     return (
       <div className="empty-state" style={{ paddingTop: 40 }}>
-        <div className="glyph">⚿</div>
         <div>No secrets found in this scan.</div>
         {guide && <p className="hint">Secrets come from TruffleHog and your custom rules running over downloaded JS.</p>}
       </div>

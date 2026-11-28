@@ -256,11 +256,8 @@ export default function App() {
     <div className="app">
       <nav className="rail" aria-label="Pages">
         <div className="brand">
-          <div className="brand-mark">
-            <span className="brand-dot" />
-            AUTOREC
-          </div>
-          <div className="brand-sub">Recon Console · v2</div>
+          <div className="brand-mark">AutoRec</div>
+          <div className="brand-sub">Recon console</div>
         </div>
         <ul className="rail-nav">
           {PAGES.map((p) => (

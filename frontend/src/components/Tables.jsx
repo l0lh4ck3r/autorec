@@ -5,7 +5,6 @@ import { relTime } from "../format.js";
 export function EmptyTab({ label }) {
   return (
     <div className="empty-state" style={{ paddingTop: 40 }}>
-      <div className="glyph">∅</div>
       <div>No {label} yet</div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { api } from "../api.js";
 import { profileLabel } from "../format.js";
-import { SEV_ORDER, sevKey } from "../severity.js";
+import { sevKey } from "../severity.js";
 
 const DISMISSED = ["false_positive", "duplicate"];
 
@@ -20,8 +20,6 @@ export default function ScanOverview({ scan, findings, onTab }) {
   const opts = scan.options || {};
   const summary = scan.summary || {};
   const open = (findings || []).filter((f) => !DISMISSED.includes(f.triage));
-  const counts = {};
-  for (const f of open) counts[sevKey(f.severity)] = (counts[sevKey(f.severity)] || 0) + 1;
   const review = open.filter((f) => sevKey(f.severity) !== "Info").sort((a, b) => b.score - a.score).slice(0, 8);
   const context = [
     ["Scan type", profileLabel(scan.profile)],
@@ -62,14 +60,6 @@ export default function ScanOverview({ scan, findings, onTab }) {
         </section>
       </div>
 
-      <div className="so-sev" role="list" aria-label="Open findings by severity">
-        {SEV_ORDER.slice(0, 4).map((s) => (
-          <button key={s} type="button" role="listitem" className={`card sev-${s}`} onClick={() => onTab("findings")}>
-            <span className="card-value">{counts[s] || 0}</span>
-            <span className="card-label">{s}</span>
-          </button>
-        ))}
-      </div>
 
       <section className="panel">
         <div className="so-head">

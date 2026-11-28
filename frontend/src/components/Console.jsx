@@ -4,7 +4,6 @@ export function Console({ events, endRef }) {
   if (!events.length) {
     return (
       <div className="empty-state" style={{ paddingTop: 40 }}>
-        <div className="glyph">▸</div>
         <div>Waiting for output…</div>
       </div>
     );
