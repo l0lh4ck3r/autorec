@@ -1,10 +1,49 @@
 services:
-  autorec:
-    build: .
-    container_name: autorec
+  backend:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8000:8000"  # API has no auth; keep it off the LAN
     volumes:
-      - ./output:/app/output
-      - ./logs:/app/logs
+      - autorec_data:/app/data
+      - autorec_output:/app/output
+      # nuclei downloads its templates on first run; keep them across image rebuilds
+      - nuclei_templates:/home/autorec/nuclei-templates
+      - nuclei_config:/home/autorec/.config/nuclei
+      - ./backend/programs:/app/programs:ro  # scope / rate-limit files, editable without a rebuild
+    environment:
+      AUTOREC_EGRESS_FILTER: "1"  # 0 only if a program scopes internal ranges
+      # Browser extension: add the origin its popup shows (chrome-extension://<id> or moz-extension://<id>).
+      # AUTOREC_ALLOWED_ORIGINS: "http://127.0.0.1:8081,http://localhost:8081,chrome-extension://<id>"
+      # Require a token for the API and dashboard. Use a long random value: openssl rand -hex 32
+      # AUTOREC_API_TOKEN: "${AUTOREC_API_TOKEN:-}"
+      # Delete scans (and their output files) this many days after they finish. Unset: keep everything.
+      # AUTOREC_RETENTION_DAYS: "30"
+      # Jira / Linear tokens; program files name the variable (token_env), never the token itself.
+      # AUTOREC_JIRA_TOKEN: ""
+      # AUTOREC_LINEAR_TOKEN: ""
+      # Out-of-band callbacks (nuclei OAST templates). Unset = ProjectDiscovery's public
+      # servers, which see target data. Set your own interactsh-server, or "off" to skip them.
+      # AUTOREC_INTERACTSH_SERVER: "https://oast.your-domain.com"
+      # AUTOREC_INTERACTSH_TOKEN: ""
+    # The entrypoint needs these for the firewall and to switch user; it drops
+    # all of them before the app starts, and the app runs as uid 10001.
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, CHOWN, SETUID, SETGID, SETPCAP]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 4g      # a hostile target can't take the whole host down
+    pids_limit: 1024   # headless Chromium needs a few hundred
+    restart: unless-stopped
 
-    stdin_open: true
-    tty: true
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  autorec_data:
+  autorec_output:
+  nuclei_templates:
+  nuclei_config:

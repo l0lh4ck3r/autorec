@@ -1,0 +1,75 @@
+# Copy to programs/<target>.yaml (e.g. programs/example.com.yaml) and fill it
+# in from the program's brief. AutoRec picks it up when you scan that target.
+
+# Hostname globs or CIDR ranges. Out-of-scope always wins.
+in_scope:
+  - example.com
+  - "*.example.com"
+out_of_scope:
+  - "blog.example.com"
+  - "*.corp.example.com"
+  - "10.0.0.0/8"
+
+# HTTP requests per second, applied to nuclei, httpx, ffuf, arjun and
+# AutoRec's own HTTP clients. When set, active modules also run one at a time
+# so the limit holds for the whole scan, not per tool.
+rate_limit: 5
+
+# naabu packets per second (a different unit from rate_limit). Omit for naabu's default.
+port_rate: 100
+
+# Sent on every request to the target. Many programs require one.
+headers:
+  X-Bug-Bounty: "your-username"
+
+# false = the program forbids active testing; only passive modules may run.
+active_allowed: true
+
+# true = permit intrusive testing: the fuzzers nuclei_dast and dalfox, which
+# send attack payloads (XSS, SSTI, open redirect, ...). false (default) keeps
+# them off. Only turn this on when the program allows automated fuzzing.
+# intrusive_allowed: false
+
+# true = TruffleHog checks found keys against their provider (AWS, Stripe, ...)
+# and only live ones are reported. That uses the key, so check the program
+# allows it. false (default) reports unverified hits and sends nothing.
+verify_secrets: false
+
+# GitHub organisations github_dorker scans for leaked secrets. It never guesses
+# them from the domain (that scanned unrelated orgs); without this it skips.
+# github_orgs: [example, example-labs]
+
+# Continuous monitoring (runs inside the API server; the CLI doesn't schedule).
+# Re-scan once the last scan of this target is this many hours old.
+rescan_hours: 24
+rescan_profile: quick
+
+# Daily check of only the newest nuclei templates (new CVEs, incl. KEV) against
+# the live hosts of the last full scan. Cheap; alerts like any other scan.
+cve_watch_hours: 24
+
+# Where "what's new since the last scan" alerts go. Discord, Slack, Telegram
+# (https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<ID>) or any
+# endpoint that accepts {"text": ...}. Treat this URL as a secret.
+# webhook: https://discord.com/api/webhooks/...
+
+# Words to highlight wherever downloaded JS mentions them (JS Intel → Keywords).
+# keywords: [internal, staging, admin, debug]
+
+# Create an issue for every new finding scored 70+ (at most 10 per scan).
+# The API token is read from the environment variable you name, never from this file.
+# jira:
+#   url: https://yourcompany.atlassian.net
+#   email: you@example.com
+#   project: SEC
+#   token_env: AUTOREC_JIRA_TOKEN
+#   issue_type: Bug          # optional, default Bug
+# linear:
+#   team_id: 1234abcd-...    # Settings → Teams → copy ID
+#   token_env: AUTOREC_LINEAR_TOKEN
+
+# Time limits in seconds (30 to 86400) for this target only. They replace the
+# profile's values (backend/app/config/profiles.yaml). Use them for big targets.
+# timeouts:
+#   nuclei: 7200     # 2 hours
+#   katana: 1800

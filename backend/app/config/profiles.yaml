@@ -1,0 +1,104 @@
+# timeouts: per-module time limits in seconds (30 to 86400). Without one, a module
+# uses its default (most 300 s; katana, javascript and nuclei 600 s). A program
+# file's `timeouts:` wins over these for that target.
+profiles:
+  quick:
+    description: Fast asset discovery + common vuln checks.
+    modules:
+      - subfinder
+      - crtsh
+      - dnsx
+      - naabu
+      - httpx
+      - cors_checker
+      - nuclei
+      - prioritization
+    timeouts:
+      nuclei: 1800      # 30 min
+
+  deep:
+    description: Full recon pipeline — all modules.
+    modules:
+      - subfinder
+      - crtsh
+      - asn_discovery
+      - cloud_bucket_enum
+      - github_dorker
+      - apk_discovery
+      - dnsx
+      - alterx
+      - subdomain_takeover
+      - tls_audit
+      - naabu
+      - nerva
+      - httpx
+      - wafw00f
+      - vulnx
+      - eol_check
+      - graphql_cop
+      - katana
+      - api_discovery
+      - gau
+      - waybackurls
+      - wayback_diff
+      - waymore
+      - javascript
+      - js_exposure
+      - retire_js
+      - ffuf_bruteforce
+      - auth_mapper
+      - interesting_mapper
+      - cors_checker
+      - param_discovery
+      - git_dumper
+      - gowitness
+      - screenshot_intelligence
+      - prioritization
+      - nuclei
+      # Intrusive (inject payloads): run only when the program file sets
+      # intrusive_allowed: true, otherwise silently dropped before the scan.
+      - nuclei_dast
+      - dalfox
+    timeouts:
+      nuclei: 3600      # 60 min: deep scans check many more hosts
+      katana: 1200
+      nuclei_dast: 3600
+
+  passive:
+    description: Passive-only — no traffic to target-owned hosts (DNS lookups only).
+    passive: true
+    modules:
+      - subfinder
+      - crtsh
+      - asn_discovery
+      - github_dorker
+      - apk_discovery
+      - dnsx
+      - passive_ports
+      - gau
+      - waybackurls
+      - wayback_diff
+      - auth_mapper
+      - interesting_mapper
+
+  cve_watch:
+    description: Newest nuclei templates only, against the last full scan's live hosts (run daily).
+    modules:
+      - cve_watch
+      - cve_prioritization
+
+  url_scan:
+    description: Analyse specific pages or JS files (the scripts a page loads are followed).
+    mode: url
+    modules:
+      - input_urls
+      - javascript
+      - js_exposure
+
+  code_scan:
+    description: Analyse code you paste or upload. Nothing is sent to the target.
+    mode: code
+    modules:
+      - code_input
+      - javascript
+      - js_exposure

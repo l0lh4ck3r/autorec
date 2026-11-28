@@ -1,0 +1,205 @@
+<title>AutoRec v2 Upgrade Roadmap</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: single reading column; repo audit → research → tiered roadmap → sources */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --fg:#1b2230; --muted:#5b6577; --line:#dde1e8;
+  --accent:#c2620a; --accent-soft:#fbeee2;
+  --crit:#b42318; --crit-bg:#fdecea; --high:#b54708; --high-bg:#fef3e6;
+  --med:#1d5fa8; --med-bg:#e8f1fb; --ok:#1f7a4d; --ok-bg:#e6f4ec;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12161d; --surface:#1a2029; --fg:#e4e8ef; --muted:#9aa4b5; --line:#2b3340;
+  --accent:#f0954a; --accent-soft:#3a2716;
+  --crit:#ff8a80; --crit-bg:#3b1c1a; --high:#ffb870; --high-bg:#3a2a17; --med:#8cc0ff; --med-bg:#17283d; --ok:#7fd6a6; --ok-bg:#163226; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1a2029; --fg:#e4e8ef; --muted:#9aa4b5; --line:#2b3340;
+  --accent:#f0954a; --accent-soft:#3a2716;
+  --crit:#ff8a80; --crit-bg:#3b1c1a; --high:#ffb870; --high-bg:#3a2a17; --med:#8cc0ff; --med-bg:#17283d; --ok:#7fd6a6; --ok-bg:#163226; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--body)}
+.wrap{max-width:880px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:44px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2.1rem} h2{font-size:1.45rem} h3{font-size:1.05rem}
+p{margin:0;max-width:68ch} code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.eyebrow{font:500 .72rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+header{display:grid;gap:12px}
+.lede{color:var(--muted);font-size:1.05rem}
+section{display:grid;gap:16px}
+.list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.item{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.item > div{min-width:0;display:grid;gap:4px}
+.item b{font-weight:600}
+.item .where{font:400 .8rem var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.chip{font:500 .7rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 7px;border-radius:4px;white-space:nowrap}
+.c-crit{color:var(--crit);background:var(--crit-bg)} .c-high{color:var(--high);background:var(--high-bg)} .c-med{color:var(--med);background:var(--med-bg)} .c-ok{color:var(--ok);background:var(--ok-bg)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.tier{display:grid;gap:12px;padding-left:16px;border-left:3px solid var(--line)}
+.tier.now{border-left-color:var(--accent)}
+.tier-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
+.tier-head span{color:var(--muted);font-size:.9rem}
+.idea{display:grid;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.idea .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.idea p{color:var(--fg)} .idea .why{color:var(--muted);font-size:.88rem}
+.size{font:500 .7rem/1 var(--mono);border:1px solid var(--line);padding:4px 6px;border-radius:4px;color:var(--muted)}
+.skip{background:var(--surface);border:1px dashed var(--line);border-radius:8px;padding:14px 16px;display:grid;gap:8px}
+.skip ul{margin:0;padding-left:18px;display:grid;gap:4px}
+ol.src{margin:0;padding-left:22px;display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
+.note{font-size:.85rem;color:var(--muted)}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">AutoRec v2 · audit + research · 2026-11-21</div>
+  <h1>AutoRec v2 Upgrade Roadmap</h1>
+  <p class="lede">The v2 rebuild already fixed the hard parts: no shell injection, a stall-proof parallel scheduler, a scan-scoped async DB and live WebSocket progress. What separates it from reNgine, BBOT or ProjectDiscovery Cloud now is <b>scope discipline</b>, <b>signal quality</b> and <b>continuous monitoring</b>. Below: bugs found in the code, what the pro tools do, and a tiered plan.</p>
+</header>
+
+<section>
+  <div class="eyebrow">Part 1</div>
+  <h2>Bugs and gaps found in the repo</h2>
+  <ul class="list">
+    <li class="item"><span class="chip c-crit">Bug</span><div><b>Resume never works.</b> <code>Workspace.create()</code> makes a new timestamped folder every run, so the engine never finds the previous <code>state.json</code>.<span class="where">core/workspace.py · core/engine.py</span></div></li>
+    <li class="item"><span class="chip c-crit">Bug</span><div><b>Duplicate findings are back.</b> <code>gau</code> and <code>waybackurls</code> each build their own <code>CorrelationEngine</code>, so the <code>_seen</code> dedup set is per-module. A URL found by both is inserted twice, which is the v1 bug the README says was fixed.<span class="where">modules/gau_module.py:19 · modules/waybackurls_module.py:23</span></div></li>
+    <li class="item"><span class="chip c-crit">Risk</span><div><b>The "passive" profile is not passive.</b> <code>tls_audit</code>, <code>javascript</code> (downloads JS from the target), <code>cloud_bucket_enum</code> and <code>subdomain_takeover</code> all send traffic to target infrastructure. On a "no active testing" program that breaks the rules of engagement.<span class="where">config/profiles.yaml</span></div></li>
+    <li class="item"><span class="chip c-high">Gap</span><div><b>No scope control.</b> Subdomains from subfinder, crt.sh and gau go straight into probing. There's no in-scope/out-of-scope list, so out-of-scope hosts get httpx, ffuf and nuclei traffic.<span class="where">every module · services/scan_service.py</span></div></li>
+    <li class="item"><span class="chip c-high">Gap</span><div><b>No wildcard DNS filtering.</b> <code>dnsx</code> runs without <code>-wd</code>, so a <code>*.target.com</code> wildcard makes every guessed name "resolve" and floods httpx and nuclei with junk.<span class="where">modules/dnsx.py:27</span></div></li>
+    <li class="item"><span class="chip c-high">Gap</span><div><b>No rate limit or researcher header.</b> nuclei, httpx, naabu and ffuf run at default speed with a hardcoded <code>AutoRec/2.0</code> user agent. Many programs require a cap (often ≤5 req/s) and an identifying header like <code>X-Bug-Bounty: &lt;username&gt;</code>.<span class="where">modules/nuclei_module.py:36 · httpx_module.py · naabu.py · ffuf_bruteforce.py</span></div></li>
+    <li class="item"><span class="chip c-med">Quality</span><div><b>Correlation rules are bare substrings.</b> <code>"admin"</code> matches <code>/badminton</code>, <code>".env"</code> matches <code>.environment</code>, and the first dict hit wins, so <code>/admin/backup.sql</code> scores as "Backup" and never as SQL.<span class="where">correlation/scorer.py · correlation/rules.py</span></div></li>
+    <li class="item"><span class="chip c-med">Quality</span><div><b>JS secret regexes are noisy and unverified.</b> <code>password\s*[:=]</code> fires on every login form. Nothing checks whether a key is live.<span class="where">modules/js_analysis_module.py:33</span></div></li>
+    <li class="item"><span class="chip c-med">Quality</span><div><b>Prioritization ignores the real findings.</b> It reads three JSONL files with fixed scores (admin=50, secret=30), skips nuclei and DB findings, and writes nothing the dashboard shows.<span class="where">modules/prioritization.py</span></div></li>
+    <li class="item"><span class="chip c-med">Bug</span><div><b>Scan status is always "completed".</b> <code>"completed" if not failed else "completed"</code>; the <code>stalled</code> status in the schema is never set. Also, a skipped module is added to <code>completed</code>, so its own dependents still run (gau fails → javascript skipped → ffuf runs anyway).<span class="where">services/scan_service.py · core/engine.py</span></div></li>
+    <li class="item"><span class="chip c-med">Risk</span><div><b>API has no auth, CORS is <code>*</code>.</b> Fine on localhost, but <code>docker compose</code> publishes port 8000, so anyone on the same Wi-Fi can launch scans from your IP.<span class="where">main.py:30 · docker-compose.yml</span></div></li>
+    <li class="item"><span class="chip c-med">Gap</span><div><b>Zero tests.</b> The scheduler, correlation scorer and httpx line parser are pure logic and easy to cover.<span class="where">backend/ (no tests dir)</span></div></li>
+  </ul>
+</section>
+
+<section>
+  <div class="eyebrow">Part 2</div>
+  <h2>What the pro tools do</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Capability</th><th>How others do it</th><th>AutoRec today</th></tr></thead>
+    <tbody>
+      <tr><td>Scope</td><td>BBOT: target + <code>--whitelist</code> / <code>--blacklist</code> / <code>--strict-scope</code>; recursion never leaves scope. reNgine 2.2 added a Bug Bounty Mode and path exclusions.</td><td>None</td></tr>
+      <tr><td>Recursion</td><td>BBOT is event-driven: every new host, cert SAN or URL is an event that re-triggers relevant modules. PD Cloud feeds tlsx cert names back into discovery.</td><td>Fixed one-pass DAG</td></tr>
+      <tr><td>Wildcards</td><td>puredns runs its own wildcard detection on massdns output; dnsx has <code>-wd</code> with a threshold (<code>-wt</code>, default 5).</td><td>None</td></tr>
+      <tr><td>Crawling</td><td>gau for passive archives, then katana on live hosts. One test found <code>-headless</code> and <code>-jc</code> surface different endpoints, so run both.</td><td>Archives only</td></tr>
+      <tr><td>JS secrets</td><td>jsluice parses JS (catches concatenated URLs regex misses); TruffleHog <code>--only-verified</code> keeps only live keys.</td><td>6 regexes</td></tr>
+      <tr><td>Monitoring</td><td>reNgine: scheduled and periodic scans with Discord/Slack/Telegram alerts. PD Cloud: <code>new_asset</code> alert at the end of each discovery.</td><td>Manual <code>/diff</code> API</td></tr>
+      <tr><td>Prioritization</td><td>Vuln-management practice: KEV membership or EPSS ≥ ~0.09 first, then CVSS ≥ 7, weighted by whether the asset is reachable.</td><td>Keyword score</td></tr>
+      <tr><td>Scale</td><td>Osmedeus v5: Redis master/worker queue. reconFTW: AX (formerly Axiom) fleets split work across cloud boxes.</td><td>One host</td></tr>
+      <tr><td>AI</td><td>reNgine 2.x: LLM-written attack-surface reports (OpenAI or local Ollama). Hunters wire tools into Claude via MCP and run a separate validator to kill hallucinated findings.</td><td>None</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Most sources are project READMEs and community write-ups. Flag names were cross-checked across at least two sources where possible; confirm with each tool's <code>-h</code> before wiring it in.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Part 3</div>
+  <h2>The roadmap</h2>
+
+  <div class="tier">
+    <div class="tier-head"><h3>Tier 0 · Fix what's broken</h3><span class="chip c-ok">Done 2026-11-21</span><span>Also fixed: same-second scans sharing a workspace.</span></div>
+    <div class="idea"><div class="meta"><span class="size">S</span><b>One shared CorrelationEngine per scan</b></div><p>Create it once in <code>ScanContext</code> and have gau, waybackurls and httpx use <code>context.correlation</code>. Also add <code>UNIQUE(scan_id, title, evidence)</code> on findings so the DB enforces dedup.</p></div>
+    <div class="idea"><div class="meta"><span class="size">S</span><b>Real resume</b></div><p>Store <code>workspace</code> on the <code>scans</code> row and add <code>POST /api/scans/{id}/resume</code> that reuses it.</p></div>
+    <div class="idea"><div class="meta"><span class="size">S</span><b>Honest status + transitive skip</b></div><p>Set <code>partial</code> when modules failed, <code>stalled</code> on <code>scan_stalled</code>. Put skipped modules in <code>failed</code> so their dependents skip too.</p></div>
+    <div class="idea"><div class="meta"><span class="size">S</span><b>Make "passive" passive</b></div><p>Drop the four active modules from it, or add an <code>active = True</code> flag on modules and refuse them in passive profiles.</p></div>
+    <div class="idea"><div class="meta"><span class="size">S</span><b>Bind the API to 127.0.0.1</b></div><p>Change the compose port to <code>127.0.0.1:8000:8000</code>. A single API token from an env var covers remote use later.</p></div>
+  </div>
+
+  <div class="tier">
+    <div class="tier-head"><h3>Tier 1 · Bug-bounty safe by default</h3><span class="chip c-ok">Done 2026-11-21</span><span>Wildcard parents aren't recorded as assets yet.</span></div>
+    <div class="idea"><div class="meta"><span class="size">M</span><b>Program file: scope + rules of engagement</b></div><p>A per-target <code>program.yaml</code>: in-scope patterns, out-of-scope patterns, <code>rate_limit</code>, <code>headers</code>, <code>active_allowed</code>. Enforce scope in one place, <code>repository.add_asset/add_url</code>, plus a filter on each module's input file, so out-of-scope hosts never get probed.</p><p class="why">Programs ban researchers for out-of-scope hits and over-rate scanning. This is the feature that keeps the account alive.</p></div>
+    <div class="idea"><div class="meta"><span class="size">S</span><b>Pass rate limit and header to every tool</b></div><p>nuclei <code>-rl -H</code>, httpx <code>-rl -H</code>, naabu <code>-rate</code>, ffuf <code>-rate -H</code>, and the same header on every <code>httpx.AsyncClient</code>. nuclei's real rate can multiply with concurrency, so cap both.</p></div>
+    <div class="idea"><div class="meta"><span class="size">S</span><b>Wildcard filtering</b></div><p>Run dnsx with <code>-wd &lt;target&gt;</code> (or puredns if installed) and record wildcard parents as assets so the UI shows why hosts were dropped.</p></div>
+    <div class="idea"><div class="meta"><span class="size">S</span><b>Better correlation rules</b></div><p>Match on parsed path segments and file extensions with regexes, collect every match and keep the highest score. Add tests for <code>/badminton</code>, <code>.environment</code> and <code>/admin/backup.sql</code>.</p></div>
+  </div>
+
+  <div class="tier">
+    <div class="tier-head"><h3>Tier 2 · Signal over noise</h3><span class="chip c-ok">Done 2026-11-21</span><span>Nuclei <code>-as</code> only runs when a rate limit is set.</span></div>
+    <div class="idea"><div class="meta"><span class="size">M</span><b>katana crawl module</b></div><p>After httpx, crawl live hosts with <code>-jc</code> and a capped <code>-headless</code> pass. Feed URLs into the same table so JS analysis, params and correlation pick them up.</p></div>
+    <div class="idea"><div class="meta"><span class="size">M</span><b>jsluice + TruffleHog verified secrets</b></div><p>Replace the six regexes with <code>jsluice urls/secrets</code> on downloaded JS, then <code>trufflehog filesystem --only-verified --json</code>. Verified hits become Critical findings.</p><p class="why">Verification calls the provider's API with the key. Check the program allows it and keep it opt-in per program.</p></div>
+    <div class="idea"><div class="meta"><span class="size">S</span><b>Tech-aware nuclei</b></div><p>Use httpx's tech detection to choose tags, or nuclei's <code>-as</code> automatic mode, instead of running every template on every host.</p></div>
+    <div class="idea"><div class="meta"><span class="size">M</span><b>One findings model + real scoring</b></div><p>Fold prioritization into the DB: each finding gets severity, source, confidence and, for CVE findings, a KEV flag and EPSS score (both are free daily downloads). Rank verified secrets and KEV first, then EPSS, then severity.</p></div>
+    <div class="idea"><div class="meta"><span class="size">S</span><b>Cert SAN feedback</b></div><p>tls_audit already sees certificates. Push new in-scope SAN names back into the asset list so the next dnsx pass picks them up.</p></div>
+  </div>
+
+  <div class="tier">
+    <div class="tier-head"><h3>Tier 3 · Continuous monitoring</h3><span class="chip c-ok">Done 2026-11-21</span><span>Scheduler runs inside the API server (one worker).</span></div>
+    <div class="idea"><div class="meta"><span class="size">M</span><b>Scheduled rescans</b></div><p>A <code>schedule</code> field per program and one asyncio loop in the FastAPI lifespan that starts due scans. No Celery needed on one box.</p></div>
+    <div class="idea"><div class="meta"><span class="size">S</span><b>Diff-driven alerts</b></div><p>You already have <code>/diff</code>. After each scan, diff against the last completed scan of the same target and post only new hosts, ports, tech and High+ findings to a Discord/Slack/Telegram webhook (or pipe to ProjectDiscovery <code>notify</code>).</p></div>
+    <div class="idea"><div class="meta"><span class="size">S</span><b>"New since last scan" view</b></div><p>A badge on assets first seen in the latest scan, and a filter for them in the dashboard.</p></div>
+  </div>
+
+  <div class="tier">
+    <div class="tier-head"><h3>Tier 4 · AI and scale</h3><span class="chip c-ok">Done 2026-11-21</span><span>MCP server and validator built; distributed workers skipped until scans are too slow on one box.</span></div>
+    <div class="idea"><div class="meta"><span class="size">M</span><b>MCP server over the API</b></div><p>Expose <code>start_scan</code>, <code>get_findings</code> and <code>get_diff</code> as MCP tools so Claude Code can drive AutoRec and read results. The REST API already exists, so this is a thin wrapper.</p></div>
+    <div class="idea"><div class="meta"><span class="size">M</span><b>LLM triage report with a validator step</b></div><p>Summarize a scan into "look at these 10 first", then re-request each claimed finding to confirm it before it reaches the report. Never auto-submit.</p></div>
+    <div class="idea"><div class="meta"><span class="size">L</span><b>Distributed workers</b></div><p>Only if single-box scans get too slow. Cheapest path: let AX/Axiom run the heavy tools behind the same module interface.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="tier now">
+    <div class="tier-head"><h3>Tier 5 · Accuracy and coverage</h3><span>Researched 2026-11-21. Flags first, then new tools.</span></div>
+    <div class="idea"><div class="meta"><span class="chip c-ok">Done</span><span class="size">S</span><b>Flags the current tools already have</b></div><p>ffuf <code>-ac -ach</code> (per-host auto-calibration; today a site that answers 200/403 for every path floods findings), naabu <code>-verify</code> (re-check open ports over TCP), dnsx <code>-r</code> with a trusted resolver list, and naabu <code>-passive</code> (Shodan InternetDB, no key) to give the passive profile port data without touching the target.</p></div>
+    <div class="idea"><div class="meta"><span class="chip c-ok">Done</span><span class="size">S</span><b>Second takeover opinion</b></div><p>Run nuclei's takeover templates on the subdomain list next to subzy. They use different fingerprint sets, so merging catches services one of them doesn't know.</p></div>
+    <div class="idea"><div class="meta"><span class="size">M</span><b>puredns + alterx</b></div><p>Permutation and brute-force subdomain discovery, validated against trusted resolvers to drop poisoned and wildcard answers. The biggest coverage gain: finds hosts no passive source has seen.</p><p class="why">Heavy DNS traffic (through resolvers, not the target); keep it opt-in per program.</p></div>
+    <div class="idea"><div class="meta"><span class="size">M</span><b>waymore</b></div><p>Could replace both gau and the Wayback module: adds VirusTotal and Intelligence X sources, pauses on 429 by itself, and can download archived responses (old JS that may still hold secrets).</p></div>
+    <div class="idea"><div class="meta"><span class="size">S</span><b>x8 as a second parameter pass</b></div><p>Line-by-line response diffing finds parameters Arjun's size/hash comparison misses. Run it only where Arjun found nothing; it can be noisy on very dynamic pages.</p></div>
+    <div class="idea"><div class="meta"><span class="size">M</span><b>Measure before trusting any of it</b></div><p>No independent benchmarks exist for these tools. Keep a small lab target with known subdomains and planted issues, and score each change on found / missed / false positives.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="tier now">
+    <div class="tier-head"><h3>Tier 6 · Go pro</h3><span class="chip c-ok">Done 2026-11-24</span><span>All six built; scope sync covers public programs only.</span></div>
+    <div class="idea"><div class="meta"><span class="size">S</span><b>CVE-watch rescans</b></div><p>A scheduled job running <code>nuclei -nt</code> (only templates from the newest release) against each program's live hosts. ProjectDiscovery ships roughly 180–230 new templates a month, including actively exploited KEVs, so you hear about a new CVE on your targets within a day without rerunning everything.</p></div>
+    <div class="idea"><div class="meta"><span class="size">S</span><b>JS change monitoring</b></div><p>AutoRec already downloads JS and extracts endpoints with jsluice. Store a hash and the endpoint set per JS URL, and on the next scan alert on "app.js changed: 3 new endpoints". New code paths are where fresh bugs are.</p></div>
+    <div class="idea"><div class="meta"><span class="size">M</span><b>Program scope sync</b></div><p>Generate and refresh <code>programs/*.yaml</code> scope from the platforms: <code>bounty-targets-data</code> (public programs, hourly, no credentials) or <code>bbscope</code> (HackerOne, Bugcrowd, Intigriti, YesWeHack, private programs with your tokens). Alert on scope changes and auto-scan newly added targets, often the least-tested assets.</p><p class="why">Platforms categorise assets inconsistently; review generated scope before scanning.</p></div>
+    <div class="idea"><div class="meta"><span class="size">M</span><b>API surface discovery</b></div><p>Correlation already flags swagger/graphql URLs; go further: fetch exposed OpenAPI specs and turn their paths into tested endpoints, and fingerprint GraphQL with graphw00f (introspection on? which engine?), falling back to Clairvoyance when introspection is off.</p></div>
+    <div class="idea"><div class="meta"><span class="size">S</span><b>Favicon hashes</b></div><p>Add <code>-favicon</code> to httpx and store the mmh3 hash: group hosts running the same app, and with a Shodan key, pivot on <code>http.favicon.hash</code> to find the target's other hosts. Large orgs often use several favicons, so treat it as a lead, not proof.</p></div>
+    <div class="idea"><div class="meta"><span class="size">S</span><b>Report drafts for confirmed findings</b></div><p>An MCP tool / API endpoint that turns a finding the validator marked <code>confirmed</code> into a platform-ready Markdown draft (summary, steps, evidence, impact, KEV/EPSS). Only for confirmed findings, never auto-submitted.</p></div>
+    <div class="idea"><div class="meta"><span class="size">M</span><b>Still open from Tier 5</b></div><p>puredns + alterx (permutation DNS), waymore, x8, and a benchmark lab to measure every change.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="skip">
+    <h3>Skip for now</h3>
+    <ul>
+      <li>A graph database (Neo4j) for the asset graph. SQLite with a <code>parent</code> column covers it.</li>
+      <li>Kubernetes or Celery. One asyncio scheduler is enough until you run dozens of targets.</li>
+      <li>A rewrite in Go. The bottleneck is the external tools and the network, not Python.</li>
+      <li>Adding passive sources one by one. subfinder with API keys configured already covers most of them.</li>
+      <li>vulnx / cvemap (KEV + EPSS scoring is already built in), asnmap (needs a paid ProjectDiscovery key; RIPEstat covers it), extra secret scanners next to TruffleHog.</li>
+      <li>uncover (Shodan / Censys / FOFA) until you have those API keys.</li>
+      <li>Screenshot clustering (Eyeballer and similar): no current, maintained option turned up; favicon hashes cover most of the grouping value for less.</li>
+      <li>AI-generated JS diff triage: plain endpoint diffs first; the MCP triage flow can read them.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Sources</div>
+  <ol class="src">
+    <li><a href="https://github.com/blacklanternsecurity/bbot/">BBOT (GitHub)</a> · <a href="https://trickest.com/tools/bbot">BBOT on Trickest</a></li>
+    <li><a href="https://www.github.com/yogeshojha/rengine/releases">reNgine releases</a> · <a href="https://newreleases.io/project/github/yogeshojha/rengine/release/v2.2.0">reNgine v2.2.0 notes</a> · <a href="https://helpnetsecurity.com/2024/05/02/rengine-open-source-automated-reconnaissance-framework/">Help Net Security on reNgine</a></li>
+    <li><a href="https://docs.projectdiscovery.io/cloud/integrations">ProjectDiscovery Cloud integrations</a> · <a href="https://projectdiscovery.io/blog/surfacing-the-real-attack-surface-advances-in-asset-discovery">PD blog: asset discovery</a></li>
+    <li><a href="https://www.GitHub.com/d3mondev/puredns">puredns</a> · <a href="https://github.com/projectdiscovery/dnsx">dnsx</a></li>
+    <li><a href="https://github.com/projectdiscovery/katana">katana</a> · <a href="https://thunderbit.com/blog/katana-review">Katana review: -jc vs -headless</a></li>
+    <li><a href="https://awesome.ecosyste.ms/projects/github.com%2FBishopFox%2Fjsluice">jsluice</a> · <a href="https://pkg.go.dev/github.com/trufflesecurity/trufflehog/v3@v3.67.6">TruffleHog v3</a> · <a href="https://www.intigriti.com/researchers/blog/hacking-tools/hunting-for-secrets-in-bug-bounty-targets.pdf">Intigriti: hunting for secrets</a></li>
+    <li><a href="https://github.com/j3ssie/Osmedeus">Osmedeus</a> · <a href="https://github.com/six2dez/reconftw">reconFTW</a> · <a href="https://github.com/six2dez/reconftw/wiki/5.-Axiom-version">reconFTW Axiom wiki</a></li>
+    <li><a href="https://www.intigriti.com/researchers/blog/hacking-tools/aggressive-scanning-in-bug-bounty-and-how-to-avoid-it">Intigriti: aggressive scanning</a> · <a href="https://kb.intigriti.com/en/articles/5317169-rules-of-engagement-testing-requirements">Intigriti rules of engagement</a> · <a href="https://bugcrowd.com/t-mobile/updates/6f7c9861-2b9c-4e83-ba96-8205cdfd691d">Bugcrowd T-Mobile notice</a> · <a href="https://isc.sans.edu/diary/XRequestPurpose+Identifying+research+and+bug+bounty+related+scans/32436/">SANS ISC on research headers</a></li>
+    <li><a href="https://arxiv.org/html/2506.01220v3">Vulnerability Management Chaining (KEV/EPSS/CVSS)</a> · <a href="https://www.edgescan.com/how-edgescans-exf-solves-vulnerability-prioritization-with-epss-and-cisa-kev/">Edgescan on EPSS + KEV</a></li>
+    <li><a href="https://www.yeswehack.com/learn-bug-bounty/llm-bug-bounty-hunting-agentic-cli">YesWeHack: LLMs, agentic CLIs and MCP</a> · <a href="https://www.yeswehack.com/fr/community/llms-bug-bounty-interview-rhynorater">Interview: Rhynorater (validator agent)</a></li>
+  </ol>
+  <p class="note">Method: read the backend core, correlation, services, schema and module headers; ran 10 web searches across scope, wildcards, JS secrets, crawling, monitoring, scale, prioritization, program rules and AI. Firecrawl/Exa were not configured, so the research relied on search summaries instead of full-page reads.</p>
+</section>
+</div>
